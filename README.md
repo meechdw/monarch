@@ -543,3 +543,295 @@ Monarch looks for generated files in `MONARCH_GENERATED_DIR` on every run. It is
 for every `cmd`.
 
 See [generators](./generators/) for how Monarch implements third-party dependency resolution.
+
+## Configuration reference
+
+Monarch is configured with YAML files named `monarch.yaml`, which can appear in any directory. Paths
+in a `monarch.yaml` file are relative to the directory that contains it.
+
+### `dependencies`
+
+The directories this directory depends on. A [`$` dependency](#depends_on) in a task resolves
+against this list: `$test` is the `test` task from every directory listed here that defines it.
+
+```yaml
+dependencies: [../lib, ../shared]
+```
+
+### `exports`
+
+A map from a name to a set of files that other directories can bring into a task's sandbox with
+[`imports`](#imports-1). An export only describes files: nothing runs, and it has no task
+dependencies.
+
+```yaml
+exports:
+  util:
+    inputs:
+      groups: [go]
+    imports: [../base:core]
+```
+
+#### `imports`
+
+Other exports this one needs, as `path:name` references. Imports are transitive: a task that imports
+`util` also receives the files of `../base:core`.
+
+#### `inputs`
+
+The files to share. It accepts `files` and `groups`. Using `tools` or `fetch` is an error.
+
+### `groups`
+
+A map from a group name to a bundle of inputs. A task uses a group with
+[`inputs.groups`](#inputs-1).
+
+A group accepts everything that [`inputs`](#inputs-1) accepts, which is `tools`, `files`, `groups`
+and `fetch`, plus `depends_on`: a list of tasks that every task using the group depends on.
+
+```yaml
+groups:
+  go:
+    tools: [go]
+    files:
+      - go.mod
+      - go.sum
+      - "**/*.go"
+    depends_on: [generate-go]
+```
+
+Groups are local to the directory tree that declares them. To share files with other directories,
+use [`exports`](#exports).
+
+### `preset`
+
+The preset this directory uses. A directory uses at most one preset.
+
+```yaml
+preset: go
+```
+
+Paths in a preset are relative to the directory that uses it. A preset is merged like the
+configuration of a parent directory, with the directory's own configuration layered on top.
+
+### `presets`
+
+A map from a preset name to a bundle of `tools`, `groups` and `tasks`, each with the same meaning as
+at the top level. Presets are declared in the root `monarch.yaml`.
+
+```yaml
+root: true
+presets:
+  go:
+    tools:
+      go:
+        fetch: https://go.dev/dl/go1.27.5.linux-{{arch}}.tar.gz
+        path: [go/bin]
+    groups:
+      go:
+        tools: [go]
+        files: [go.mod, go.sum, "**/*.go"]
+    tasks:
+      build:
+        cmd: go build ./...
+        inputs:
+          groups: [go]
+      test:
+        cmd: go test ./...
+        depends_on: [$test]
+        inputs:
+          groups: [go]
+```
+
+### `root`
+
+Marks a directory as the top of the [merging](#definition-merging) chain. Definitions from
+directories above it are not merged in. Presets are declared in the root `monarch.yaml`.
+
+Defaults to `false`.
+
+```yaml
+root: true
+```
+
+### `tasks`
+
+A map from a task name to its definition. The simplest definition is a string, which is the command
+to run:
+
+```yaml
+tasks:
+  hello: echo "Hello, World!"
+```
+
+The object form has the following fields:
+
+```yaml
+tasks:
+  build:
+    cmd: go build -o bin/{{out}} ./cmd/app
+    depends_on: [test]
+    inputs:
+      groups: [go]
+    outputs: [bin/app]
+    imports: [../lib:util]
+    params:
+      out: app
+    env:
+      CGO_ENABLED: "0"
+```
+
+A task is _defined_ when, after every `monarch.yaml` file has been processed, it has a `cmd` and is
+not skipped. A task that isn't defined doesn't run and isn't resolved by `$` dependencies.
+
+#### `cmd`
+
+The command to run. It may contain [`{{param}}`](#params) placeholders.
+
+#### `depends_on`
+
+The tasks that must finish before this one starts. Dependencies only control ordering. A task that
+needs another task's outputs must also declare them in [`inputs`](#inputs-1).
+
+- `name` is the task `name` in the same directory.
+- `$name` is the task `name` in each directory listed in [`dependencies`](#dependencies) that
+  defines it.
+
+#### `env`
+
+The environment variables set for the command, as a map from names to string values. Quote values
+that YAML would otherwise read as numbers or booleans.
+
+```yaml
+env:
+  CGO_ENABLED: "0"
+  PGHOST: localhost
+```
+
+#### `imports`
+
+The [exports](#exports) of other directories that the task needs, as `path:name` references, where
+`path` is the directory and `name` is the export. The export's files are placed at the same relative
+path in the task's sandbox.
+
+```yaml
+imports: [../lib:util]
+```
+
+#### `inputs`
+
+Everything the task's sandbox contains. Reading anything that isn't declared is an error. It is
+always an object, and all of its fields are optional and can be combined:
+
+```yaml
+inputs:
+  tools: [go]
+  groups: [go]
+  files: [testdata/**]
+  fetch: https://example.com/schema.json
+```
+
+- `tools`: a list of tool names to put on `PATH` for this task.
+- `groups`: a list of group names to include.
+- `files`: a list of glob patterns matching files in the directory.
+- `fetch`: an artifact fetched for this task. See [`fetch`](#fetch).
+
+#### `outputs`
+
+The paths the task produces. After a task finishes, its outputs are linked back to their real paths
+in your working tree. On a cache hit the task doesn't run, and its outputs are restored to those
+paths if they're missing. A path may contain `{{MONARCH_GENERATED_DIR}}`. See
+[third-party dependencies](#third-party-dependencies).
+
+```yaml
+outputs: [bin/app]
+```
+
+#### `params`
+
+The parameters that fill `{{name}}` placeholders in `cmd`. A value can come from a default here, or
+from the command line with `monarch run --params`.
+
+```yaml
+tasks:
+  test:
+    cmd: go test -timeout {{timeout}} {{opts}} ./...
+    params:
+      timeout: 10s
+```
+
+A parameter with no default is optional. If no value is provided, its placeholder is removed from
+the command.
+
+A parameter is either a string, which is its default value, or an object with these fields:
+
+- `value`: the default value.
+- `pass_to`: a list of dependencies that receive this parameter.
+
+`pass_to` forwards the parameter's current value to the listed dependencies, replacing any default
+they have for it. With `value`, it forwards that value instead:
+
+```yaml
+tasks:
+  build:
+    depends_on: [test]
+    params:
+      out:
+        value: app
+        pass_to: [test]
+```
+
+#### `skip`
+
+When `true`, the task is skipped and treated as not defined.
+
+Defaults to `false`.
+
+### `tools`
+
+A map from a tool name to its definition. A tool is a fetched artifact plus the directories within
+it to put on `PATH`. The tool is on `PATH` for the developer when the shell hook is active, and for
+any task that lists it in [`inputs.tools`](#inputs-1).
+
+```yaml
+tools:
+  go:
+    fetch: https://go.dev/dl/go1.27.5.linux-{{arch}}.tar.gz
+    path: [go/bin]
+```
+
+#### `fetch`
+
+Where to download the artifact from. It is either a URL string, whose checksum is recorded in
+`monarch.lock` at the root of the codebase, or an object with an explicit checksum, which is used
+instead of the lockfile.
+
+```yaml
+fetch: https://example.com/tool.tar.gz
+```
+
+```yaml
+fetch:
+  url: https://example.com/tool.tar.gz
+  sha256: "<checksum>"
+```
+
+The URL may contain `{{arch}}`. Every fetched artifact is verified against its checksum. A `fetch`
+object carries its own checksum, so it is not recorded in `monarch.lock`; generators use this form
+to pin dependencies to the checksums in your ecosystem's own lockfile.
+
+`fetch` takes the same forms wherever it appears, including in [`inputs`](#inputs-1) and
+[`groups`](#groups-1).
+
+#### `path`
+
+The directories inside the artifact to put on `PATH`.
+
+### `workspace`
+
+The directories that make up a workspace. When a task is run from the workspace root, it is run once
+for each workspace directory that defines the task.
+
+```yaml
+workspace: ["apps/*"]
+```
