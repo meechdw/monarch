@@ -1,0 +1,15 @@
+version: "2"
+formatters:
+  enable:
+    - gofumpt
+    - gci
+    - golines
+  settings:
+    gci:
+      sections:
+        - standard
+        - default
+        - prefix(github.com/meechdw/monarch)
+    golines:
+      max-len: 100
+      shorten-comments: true
