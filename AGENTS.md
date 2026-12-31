@@ -1,12 +1,24 @@
 # Agent Guide
 
+## Commits
+
+Use Conventional Commits in the form `<type>: <description>`, enforced by commitlint through the
+`commit-msg` hook. Types: `build`, `chore`, `ci`, `docs`, `feat`, `fix`, `perf`, `refactor`,
+`revert`, `style`, `test`.
+
+- The description is mandatory: use the imperative present tense ("change", not "changed" or
+  "changes"), lowercase, with no trailing period.
+- The body is optional. When included, explain why rather than what, in the imperative present
+  tense. Skip it for small self-explanatory changes.
+- Run `npm ci` if `node_modules` is missing, otherwise the commit hook cannot find commitlint.
+
 ## Linting
 
 Always run lint checks after making changes:
 
 ```sh
 golangci-lint run ./...
-npx --yes prettier@3.10.3 --check .
+npx prettier --check .
 ```
 
 Let `golangci-lint` automatically wrap lines: do NOT manually wrap them.
