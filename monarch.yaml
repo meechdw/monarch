@@ -1,0 +1,93 @@
+root: true
+
+tools:
+  go:
+    path: [go/bin]
+    fetch:
+      select:
+        linux/x86-64: https://go.dev/dl/go1.27.5.linux-amd64.tar.gz
+        linux/aarch64: https://go.dev/dl/go1.27.5.linux-arm64.tar.gz
+
+  node:
+    path: [bin]
+    fetch:
+      options:
+        extract:
+          strip: 1
+      select:
+        linux/x86-64: https://nodejs.org/dist/v24.16.0/node-v24.16.0-linux-x64.tar.xz
+        linux/aarch64: https://nodejs.org/dist/v24.16.0/node-v24.16.0-linux-arm64.tar.xz
+
+  golangci-lint:
+    path: ["."]
+    fetch:
+      options:
+        extract:
+          strip: 1
+      select:
+        linux/x86-64: https://github.com/golangci/golangci-lint/releases/download/v2.16.0/golangci-lint-2.16.0-linux-amd64.tar.gz
+        linux/aarch64: https://github.com/golangci/golangci-lint/releases/download/v2.16.0/golangci-lint-2.16.0-linux-arm64.tar.gz
+
+groups:
+  go-base:
+    tools: [go]
+    env:
+      GOPROXY: "file://{{MONARCH_DOWNLOAD_DIR}}/proxy.golang.org"
+      GOMODCACHE: "{{MONARCH_CACHE_DIR}}/go/mod"
+      GOCACHE: "{{MONARCH_CACHE_DIR}}/go/build"
+      GOSUMDB: "off"
+
+  go:
+    groups: [go-base, go-deps]
+    depends_on: [verify-go]
+    files:
+      - go.mod
+      - go.sum
+      - "**/*.go"
+
+  node:
+    tools: [node]
+    files:
+      - "**/*.js"
+      - "**/*.mjs"
+      - "**/*.ts"
+      - "package*.json"
+
+tasks:
+  verify-go:
+    description: Verify fetched Go dependencies against go.sum
+    cmd: go run ./cmd/monarch-go verify "$MONARCH_DOWNLOAD_DIR"
+    inputs:
+      groups: [go-base, go-deps]
+      files:
+        - go.mod
+        - go.sum
+        - cmd/monarch-go/main.go
+
+  build:
+    description: Build a Go binary
+    cmd: go build -o dist/{{name}} ./cmd/{{name}}
+    params:
+      name: monarch
+    inputs:
+      groups: [go]
+    outputs: ["dist/{{name}}"]
+
+  test:
+    description: Run Go tests
+    cmd: go test {{opts}} {{pkgs}}
+    params:
+      opts: -race -shuffle=on -count=1
+      pkgs: ./...
+    inputs:
+      groups: [go]
+
+  lint:
+    description: Run linters and formatting checks
+    cmd: |
+      golangci-lint run ./...
+      npm run format:check
+    inputs:
+      tools: [go, golangci-lint, node]
+      files:
+        - "**/*"
