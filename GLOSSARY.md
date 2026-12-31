@@ -11,8 +11,32 @@ Repository, project, package
 **Workspace root**: The directory containing a **Workspace**'s top-level configuration file.
 _Avoid_: Project root, repo root
 
+**Project**: A set of **Workspaces** connected by workspace dependencies within a single boundary.
+_Avoid_: Repository, monorepo
+
+**Project root**: The directory marking a **Project**'s boundary, found by walking up from a
+**Workspace** to the nearest configuration marked `root: true`, or else the highest ancestor
+configuration, or else the **Workspace** itself. _Avoid_: Repo root
+
+**Workspace dependency**: A declared edge from one **Workspace** to another **Workspace** directory
+within the same **Project**. _Avoid_: Package dependency, module
+
 **Declaration**: A named tool, group, or task defined in configuration. _Avoid_: Definition, entry,
 symbol
 
 **Import**: A configuration file whose **Declarations** are merged into a **Workspace** through
 `use`. _Avoid_: Include, dependency
+
+**Task**: A named **Declaration** that defines an action template: its command, parameters, inputs,
+outputs, and dependencies. _Avoid_: Target, job, rule
+
+**Action**: A fully instantiated **Task** with a resolved parameter map, inputs, outputs, tools,
+environment, command, and dependencies; the unit of execution and caching. _Avoid_: Task instance,
+node
+
+**Group**: A parameterless, actionless **Declaration** that bundles inputs, tools, environment, and
+dependencies into every **Task** that references it. _Avoid_: Bundle, preset, profile
+
+**Parameter**: A named string or string-list value declared by a **Task** with a default, optionally
+supplied by CLI or dependency reference, and forwarded to dependencies that declare the same name.
+_Avoid_: Arg, variable
