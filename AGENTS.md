@@ -2,15 +2,12 @@
 
 ## Commits
 
-Use Conventional Commits in the form `<type>: <description>`, enforced by commitlint through the
-`commit-msg` hook. Types: `build`, `chore`, `ci`, `docs`, `feat`, `fix`, `perf`, `refactor`,
-`revert`, `style`, `test`.
+Use Conventional Commits in the form `<type>: <description>` with types `build`, `chore`, `ci`,
+`docs`, `feat`, `fix`, `perf`, `refactor`, `revert`, `style`, `test`. Pull request titles use the
+same format.
 
-- The description is mandatory: use the imperative present tense ("change", not "changed" or
-  "changes"), lowercase, with no trailing period.
-- The body is optional. When included, explain why rather than what, in the imperative present
-  tense. Skip it for small self-explanatory changes.
-- Run `npm ci` if `node_modules` is missing, otherwise the commit hook cannot find commitlint.
+- Description: imperative present tense, lowercase, no trailing period.
+- Body: optional; explain why, not what. Skip it for small self-explanatory changes.
 
 ## Linting
 
