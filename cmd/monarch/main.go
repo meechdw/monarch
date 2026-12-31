@@ -10,10 +10,13 @@ import (
 	"github.com/meechdw/monarch/internal/command"
 )
 
+var version = "dev"
+
 func main() {
 	command.Run(context.Background(), command.OS{}, os.Args, os.Stderr, &cli.Command{
-		Name:  "monarch",
-		Usage: "A distributed build system for any codebase",
+		Name:    "monarch",
+		Version: version,
+		Usage:   "A distributed build system for any codebase",
 		Commands: []*cli.Command{
 			{
 				Name:    "run",

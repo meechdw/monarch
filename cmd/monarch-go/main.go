@@ -10,10 +10,13 @@ import (
 	"github.com/meechdw/monarch/internal/command"
 )
 
+var version = "dev"
+
 func main() {
 	command.Run(context.Background(), command.OS{}, os.Args, os.Stderr, &cli.Command{
-		Name:  "monarch-go",
-		Usage: "Go language integration for Monarch",
+		Name:    "monarch-go",
+		Version: version,
+		Usage:   "Go language integration for Monarch",
 		Commands: []*cli.Command{
 			{
 				Name:    "generate",
