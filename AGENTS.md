@@ -16,22 +16,21 @@ wontfix). See `docs/agents/triage-labels.md`.
 
 Single-context: `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
 
-## Commits
-
-Use Conventional Commits in the form `<type>: <description>` with types `build`, `chore`, `ci`,
-`docs`, `feat`, `fix`, `perf`, `refactor`, `revert`, `style`, `test`. Pull request titles use the
-same format.
-
-- Description: imperative present tense, lowercase, no trailing period.
-- Body: optional; explain why, not what. Skip it for small self-explanatory changes.
-
 ## Linting
 
-Always run lint checks after making changes:
+Always run the appropriate lint check(s) after making changes:
 
 ```sh
+# Go changes
 golangci-lint run ./...
+
+# Docs and other non-Go changes
 npx prettier --check .
 ```
 
 Let `golangci-lint` automatically wrap lines: do NOT manually wrap them.
+
+## Commits
+
+Read and follow the commit and PR title conventions in
+[CONTRIBUTING.md](./CONTRIBUTING.md#commits-and-pull-requests).
