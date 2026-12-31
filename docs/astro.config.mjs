@@ -3,6 +3,8 @@ import { defineConfig } from "astro/config";
 import starlight from "@astrojs/starlight";
 
 export default defineConfig({
+  site: "https://meechdw.github.io",
+  base: "/monarch",
   integrations: [
     starlight({
       title: "My Docs",
