@@ -25,7 +25,7 @@ Always run the appropriate lint check(s) after making changes:
 golangci-lint run ./...
 
 # Docs and other non-Go changes
-npx prettier --check .
+npm run format:check
 ```
 
 Let `golangci-lint` automatically wrap lines: do NOT manually wrap them.

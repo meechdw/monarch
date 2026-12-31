@@ -35,7 +35,7 @@ The following checks run on every pull request:
 - `lint`: All code passes lint checks.
   ```sh
   golangci-lint run ./...
-  npx prettier --check .
+  npm run format:check
   ```
 - `pr-title`: The PR title follows Conventional Commits.
   ```sh
