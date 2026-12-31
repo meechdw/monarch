@@ -1,0 +1,13 @@
+{{if .Usage}}{{wrap .Usage 0}}
+
+{{end}}{{heading "Usage:"}}
+   {{if .UsageText}}{{wrap .UsageText 3}}{{else}}{{.FullName}} {{if .VisibleFlags}}[global options]{{end}}{{if .VisibleCommands}} [command [command options]]{{end}}{{if .ArgsUsage}} {{.ArgsUsage}}{{else}}{{if .Arguments}} [arguments...]{{end}}{{end}}{{end}}{{if .Description}}
+
+{{heading "Description:"}}
+   {{template "descriptionTemplate" .}}{{end}}{{if .VisibleCommands}}
+
+{{heading "Commands:"}}{{template "monarchVisibleCommandTemplate" .}}{{end}}{{if .VisibleFlags}}
+
+{{heading "Global Options:"}}{{flags .VisibleFlags}}{{end}}
+{{- define "monarchVisibleCommandTemplate"}}{{ $cv := offsetCommands .VisibleCommands 5}}{{range .VisibleCommands}}
+   {{$plain := join .Names ", "}}{{range $i, $name := .Names}}{{if $i}}, {{end}}{{cyan $name}}{{end}}{{ $sp := subtract $cv (offset $plain 3) }}{{ indent $sp ""}}{{wrap .Usage $cv}}{{end}}{{end}}

@@ -1,0 +1,11 @@
+{{if .Usage}}{{wrap .Usage 0}}
+
+{{end}}{{heading "Usage:"}}
+   {{template "usageTemplate" .}}{{if .Description}}
+
+{{heading "Description:"}}
+   {{template "descriptionTemplate" .}}{{end}}{{if .VisibleFlags}}
+
+{{heading "Options:"}}{{flags .VisibleFlags}}{{end}}{{if .VisiblePersistentFlags}}
+
+{{heading "Global Options:"}}{{flags .VisiblePersistentFlags}}{{end}}
