@@ -10,5 +10,5 @@ end_of_line = lf
 [{*.go,go.mod,go.sum}]
 indent_style = tab
 
-[{*.json,*.yaml,.prettierrc}]
+[{*.js,*.mjs,*.json,*.yaml,.prettierrc}]
 indent_size = 2

@@ -2,7 +2,7 @@
   "printWidth": 100,
   "overrides": [
     {
-      "files": ["*.md"],
+      "files": ["*.md", "*.mdx"],
       "options": {
         "proseWrap": "always",
         "embeddedLanguageFormatting": "off"
