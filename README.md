@@ -30,15 +30,3 @@ across runs and machines, so a build only ever does what actually changed.
 Builds are hermetic by design: a task runs in a sandbox where it can only read what it declares, so
 an undeclared dependency surfaces as an error instead of silently poisoning the cache, and tasks
 with identical inputs reuse the cached result.
-
-## Development
-
-Install the Git hooks and their dependencies:
-
-```sh
-npm ci
-go tool lefthook install
-```
-
-This installs the `commit-msg` hook that enforces Conventional Commits with commitlint. Skipping it
-only means you won't get local validation before pushing.
