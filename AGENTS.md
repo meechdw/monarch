@@ -1,48 +1,36 @@
-# Agent Guide
+# Agents
 
-## Commits
+## Skills
 
-Use Conventional Commits in the form `<type>: <description>` with types `build`, `chore`, `ci`,
-`docs`, `feat`, `fix`, `perf`, `refactor`, `revert`, `style`, `test`. Pull request titles use the
-same format.
+### Issue tracker
 
-- Description: imperative present tense, lowercase, no trailing period.
-- Body: optional; explain why, not what. Skip it for small self-explanatory changes.
+Issues live in GitHub Issues for meechdw/monarch, managed with the `gh` CLI. See
+`docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Default five-role triage vocabulary (needs-triage, needs-info, ready-for-agent, ready-for-human,
+wontfix). See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
 
 ## Linting
 
-Always run lint checks after making changes:
+Always run the appropriate lint check(s) after making changes:
 
 ```sh
+# Go changes
 golangci-lint run ./...
+
+# Docs and other non-Go changes
 npx prettier --check .
 ```
 
 Let `golangci-lint` automatically wrap lines: do NOT manually wrap them.
 
-## Documentation
+## Commits
 
-This section applies to the documentation website in the [docs](./docs/).
-
-### Development
-
-When starting the dev server, use background mode:
-
-```
-astro dev --background
-```
-
-Manage the background server with `astro dev stop`, `astro dev status`, and `astro dev logs`.
-
-### More information
-
-Full documentation: https://docs.astro.build
-
-Consult these guides before working on related tasks:
-
-- [Adding pages, dynamic routes, or middleware](https://docs.astro.build/en/guides/routing/)
-- [Working with Astro components](https://docs.astro.build/en/basics/astro-components/)
-- [Using React, Vue, Svelte, or other framework components](https://docs.astro.build/en/guides/framework-components/)
-- [Adding or managing content](https://docs.astro.build/en/guides/content-collections/)
-- [Adding styles or using Tailwind](https://docs.astro.build/en/guides/styling/)
-- [Supporting multiple languages](https://docs.astro.build/en/guides/internationalization/)
+Read and follow the commit and PR title conventions in
+[CONTRIBUTING.md](./CONTRIBUTING.md#commits-and-pull-requests).
