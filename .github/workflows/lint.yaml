@@ -29,4 +29,4 @@ jobs:
         with:
           node-version: 24.16.0
       - run: npm ci
-      - run: npx prettier --check .
+      - run: npm run format:check
