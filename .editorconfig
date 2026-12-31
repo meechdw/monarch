@@ -3,12 +3,13 @@ root = true
 [*]
 charset = utf-8
 indent_style = space
-indent_size = 4
+indent_size = 2
 insert_final_newline = true
 end_of_line = lf
 
 [{*.go,go.mod,go.sum}]
 indent_style = tab
+indent_size = 4
 
-[{*.js,*.mjs,*.json,*.yaml,.prettierrc}]
-indent_size = 2
+[*.sh]
+indent_size = 4
