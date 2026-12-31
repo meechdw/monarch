@@ -2,33 +2,49 @@
 
 ## Setup
 
-Install the Git hooks and dependencies:
+Install tooling dependencies:
 
 ```sh
 npm ci
-go tool lefthook install
 ```
-
-This installs the `commit-msg` hook that enforces Conventional Commits locally.
 
 ## Commits and pull requests
 
-Use [Conventional Commits](https://www.conventionalcommits.org/) for commit messages and pull
-request titles, in the form `<type>: <description>` with types `build`, `chore`, `ci`, `docs`,
-`feat`, `fix`, `perf`, `refactor`, `revert`, `style`, `test`.
+This repository uses [Conventional Commits](https://www.conventionalcommits.org/) for pull request
+titles, and optionally for commit messages. Run the following command to install the `commit-msg`
+hook that enforces Conventional Commits locally:
+
+```sh
+go tool lefthook install
+```
+
+Use the form `<type>: <description>` with types `build`, `chore`, `ci`, `docs`, `feat`, `fix`,
+`perf`, `refactor`, `revert`, `style`, `test`.
 
 - Description: imperative present tense, lowercase, no trailing period.
 - Body: optional; explain why, not what. Skip it for small self-explanatory changes.
 
-Pull requests require the `lint`, `build`, `test`, and `pr-title` checks to pass and are merged with
-squash. Run these before opening a pull request:
+## CI
 
-```sh
-CGO_ENABLED=1 go test -race -shuffle=on -count=1 ./...
-go build ./...
-golangci-lint run ./...
-npx prettier --check .
-```
+The following checks run on every pull request:
+
+- `build`: All Go code builds successfully.
+  ```sh
+  go build ./...
+  ```
+- `lint`: All code passes lint checks.
+  ```sh
+  golangci-lint run ./...
+  npx prettier --check .
+  ```
+- `pr-title`: The PR title follows Conventional Commits.
+  ```sh
+  printf '%s\n' "$PR_TITLE" | npx commitlint
+  ```
+- `test`: All tests pass.
+  ```sh
+  CGO_ENABLED=1 go test -race -shuffle=on -count=1 ./...
+  ```
 
 ## Documentation
 
@@ -39,7 +55,3 @@ cd docs
 npm ci
 npm run dev
 ```
-
-## Questions
-
-Open an issue for bugs, ideas, or larger changes before starting work.
