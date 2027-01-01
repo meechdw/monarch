@@ -5,8 +5,8 @@ tools:
     path: [go/bin]
     fetch:
       select:
-        linux/x86-64: https://go.dev/dl/go1.27.5.linux-amd64.tar.gz
-        linux/aarch64: https://go.dev/dl/go1.27.5.linux-arm64.tar.gz
+        linux/amd64: https://go.dev/dl/go1.27.5.linux-amd64.tar.gz
+        linux/arm64: https://go.dev/dl/go1.27.5.linux-arm64.tar.gz
 
   golangci-lint:
     path: ["."]
@@ -15,8 +15,8 @@ tools:
         extract:
           strip: 1
       select:
-        linux/x86-64: https://github.com/golangci/golangci-lint/releases/download/v2.16.0/golangci-lint-2.16.0-linux-amd64.tar.gz
-        linux/aarch64: https://github.com/golangci/golangci-lint/releases/download/v2.16.0/golangci-lint-2.16.0-linux-arm64.tar.gz
+        linux/amd64: https://github.com/golangci/golangci-lint/releases/download/v2.16.0/golangci-lint-2.16.0-linux-amd64.tar.gz
+        linux/arm64: https://github.com/golangci/golangci-lint/releases/download/v2.16.0/golangci-lint-2.16.0-linux-arm64.tar.gz
 
   node:
     path: [bin]
@@ -25,8 +25,8 @@ tools:
         extract:
           strip: 1
       select:
-        linux/x86-64: https://nodejs.org/dist/v24.16.0/node-v24.16.0-linux-x64.tar.xz
-        linux/aarch64: https://nodejs.org/dist/v24.16.0/node-v24.16.0-linux-arm64.tar.xz
+        linux/amd64: https://nodejs.org/dist/v24.16.0/node-v24.16.0-linux-x64.tar.xz
+        linux/arm64: https://nodejs.org/dist/v24.16.0/node-v24.16.0-linux-arm64.tar.xz
 
 load:
   - go
