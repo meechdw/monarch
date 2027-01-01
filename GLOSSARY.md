@@ -40,3 +40,9 @@ dependencies into every **Task** that references it. _Avoid_: Bundle, preset, pr
 **Parameter**: A named string or string-list value declared by a **Task** with a default, optionally
 supplied by CLI or dependency reference, and forwarded to dependencies that declare the same name.
 _Avoid_: Arg, variable
+
+**Live task**: A **Task** marked `live: true` that runs non-hermetically on the invoking machine
+with attached stdio and is never cached. _Avoid_: Interactive task, host task
+
+**Built-in variable**: A generic `MONARCH_*` value supplied for configuration interpolation, not an
+inherited environment variable. _Avoid_: Env var, magic variable
