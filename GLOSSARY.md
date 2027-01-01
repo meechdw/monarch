@@ -34,6 +34,10 @@ outputs, and dependencies. _Avoid_: Target, job, rule
 environment, command, and dependencies; the unit of execution and caching. _Avoid_: Task instance,
 node
 
+**Sandbox**: The isolated execution environment for a hermetic **Action**, exposing only declared
+inputs, tools, and environment, with inputs and tools read-only, only declared outputs and ephemeral
+scratch writable, and networking denied. _Avoid_: Container, jail
+
 **Tool**: A named **Declaration** describing an external executable or tool tree that **Actions**
 can use. _Avoid_: Dependency, toolchain, package
 
