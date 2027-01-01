@@ -49,3 +49,11 @@ with attached stdio and is never cached. _Avoid_: Interactive task, host task
 
 **Built-in variable**: A generic `MONARCH_*` value supplied for configuration interpolation, not an
 inherited environment variable. _Avoid_: Env var, magic variable
+
+**Integration**: A named top-level **Declaration** that points Monarch at an external command which
+generates configuration fragments for a **Workspace** before validation. _Avoid_: Plugin, extension,
+language support
+
+**Generated fragment**: A configuration file emitted by an **Integration** into a **Workspace**'s
+hidden managed directory and implicitly imported before explicit imports and local declarations.
+_Avoid_: Generated config, output config
