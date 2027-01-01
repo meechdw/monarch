@@ -34,6 +34,9 @@ outputs, and dependencies. _Avoid_: Target, job, rule
 environment, command, and dependencies; the unit of execution and caching. _Avoid_: Task instance,
 node
 
+**Tool**: A named **Declaration** describing an external executable or tool tree that **Actions**
+can use. _Avoid_: Dependency, toolchain, package
+
 **Group**: A parameterless, actionless **Declaration** that bundles inputs, tools, environment, and
 dependencies into every **Task** that references it. _Avoid_: Bundle, preset, profile
 
