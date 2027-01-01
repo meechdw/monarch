@@ -1,6 +1,7 @@
 use:
   - path: ../monarch.yaml
     tools: [node]
+    integrations: [node]
 
 load: [node]
 

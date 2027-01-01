@@ -33,6 +33,19 @@ load:
   - golangci-lint
   - node
 
+integrations:
+  go:
+    generate: monarch-go generate
+    inputs:
+      - go.mod
+      - go.sum
+
+  node:
+    generate: monarch-node generate
+    inputs:
+      - package.json
+      - package-lock.json
+
 groups:
   go-base:
     tools: [go]
