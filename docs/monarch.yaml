@@ -1,0 +1,13 @@
+use:
+  - path: ../monarch.yaml
+    tools: [node]
+
+load: [node]
+
+tasks:
+  dev:
+    description: Run the documentation dev server
+    live: true
+    cmd: npm run dev
+    inputs:
+      tools: [node]

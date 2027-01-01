@@ -8,16 +8,6 @@ tools:
         linux/x86-64: https://go.dev/dl/go1.27.5.linux-amd64.tar.gz
         linux/aarch64: https://go.dev/dl/go1.27.5.linux-arm64.tar.gz
 
-  node:
-    path: [bin]
-    fetch:
-      options:
-        extract:
-          strip: 1
-      select:
-        linux/x86-64: https://nodejs.org/dist/v24.16.0/node-v24.16.0-linux-x64.tar.xz
-        linux/aarch64: https://nodejs.org/dist/v24.16.0/node-v24.16.0-linux-arm64.tar.xz
-
   golangci-lint:
     path: ["."]
     fetch:
@@ -28,14 +18,29 @@ tools:
         linux/x86-64: https://github.com/golangci/golangci-lint/releases/download/v2.16.0/golangci-lint-2.16.0-linux-amd64.tar.gz
         linux/aarch64: https://github.com/golangci/golangci-lint/releases/download/v2.16.0/golangci-lint-2.16.0-linux-arm64.tar.gz
 
+  node:
+    path: [bin]
+    fetch:
+      options:
+        extract:
+          strip: 1
+      select:
+        linux/x86-64: https://nodejs.org/dist/v24.16.0/node-v24.16.0-linux-x64.tar.xz
+        linux/aarch64: https://nodejs.org/dist/v24.16.0/node-v24.16.0-linux-arm64.tar.xz
+
+load:
+  - go
+  - golangci-lint
+  - node
+
 groups:
   go-base:
     tools: [go]
     env:
+      GOENV: "off"
       GOPROXY: "file://{{MONARCH_DOWNLOAD_DIR}}/proxy.golang.org"
-      GOMODCACHE: "{{MONARCH_CACHE_DIR}}/go/mod"
-      GOCACHE: "{{MONARCH_CACHE_DIR}}/go/build"
       GOSUMDB: "off"
+      GOTOOLCHAIN: "local"
 
   go:
     groups: [go-base, go-deps]
@@ -56,7 +61,7 @@ groups:
 tasks:
   verify-go:
     description: Verify fetched Go dependencies against go.sum
-    cmd: go run ./cmd/monarch-go verify "$MONARCH_DOWNLOAD_DIR"
+    cmd: go run ./cmd/monarch-go verify "{{MONARCH_DOWNLOAD_DIR}}"
     inputs:
       groups: [go-base, go-deps]
       files:
